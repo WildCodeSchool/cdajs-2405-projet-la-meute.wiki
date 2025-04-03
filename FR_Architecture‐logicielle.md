@@ -76,14 +76,14 @@ Cette approche permet de structurer les composants en **différents niveaux hié
 
 2️⃣ **Molecules (Molécules) :**  
    - Ce sont des combinaisons d’atomes qui forment des composants plus complexes.  
-   - **Exemple dans PawPlanner :** <IdCard /> : une carte d'identité réutilisable qui affiche les informations d'un chien ou d'un propriétaire. 
+   - **Exemple dans PawPlanner** <IdCard /> : une carte d'identité réutilisable qui affiche les informations d'un chien ou d'un propriétaire. 
 
 3️⃣  **Layout (Templates) :**  
    - Ils définissent la structure globale d’une page sans données réelles.  
    - **Exemple dans PawPlanner :** DashSideBar.tsx, qui sert de navigation latérale dans toutes les pages du tableau de bord.  
 
 4️⃣ **Pages :**  
-   - Ce sont les vues finales affichées à l’utilisateur, construites à partir des templates.  
+   - Ce sont les vues finales affichées à l’utilisateur, construites à partir des layout.  
    - **Exemple dans PawPlanner :** `Registration.tsx`, qui affiche la page contenant le formulaire d'inscription.  
 
 ---
