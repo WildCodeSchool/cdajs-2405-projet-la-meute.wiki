@@ -1,89 +1,82 @@
-
-![Architecture_logicielle_PawPlanner](https://github.com/user-attachments/assets/29addafd-46b7-452a-8a0f-3af14d1ecce4)
-
+![EN_Architecture-logicielle-PawPlanner](https://github.com/user-attachments/assets/084c5c3a-5414-458d-88b8-8e615f3fc961)
 
 
 # Architecture
-Pour le projet PawPlanner, nous avons choisi d'utiliser une approche combinant plusieurs architectures :
+For the PawPlanner project, we have chosen to use an approach combining multiple architectures:
 
-* **Une architecture en couches**, qui sépare l’interface utilisateur, la logique métier et la gestion des données.
+* **A layered architecture**, which separates the user interface, business logic, and data management.
+* **A service-oriented architecture (SOA)**, with a **GraphQL API** where each feature is designed as an independent module. Each entity type (dog, user, event, etc.) has its own **Resolver** (DogResolver.ts, UserResolvers.ts, etc.). Each Resolver handles a set of queries and mutations specific to its entity, making code evolution and maintenance easier.  
+Cross-cutting functionalities (such as file uploads) are separated (FileUpload.ts) to be reusable across multiple resolvers.
 
-* **Une architecture orientée services (SOA)**, avec une **API GraphQL** où chaque fonctionnalité est conçue comme un module indépendant. Chaque type d'entité (chien, utilisateur, événement, etc.) possède son propre **Resolver** (DogResolver.ts, UserResolvers.ts, etc.). Chaque Resolver gère un ensemble de requêtes et mutations spécifiques à son entité, facilitant l'évolution et la maintenance du code.
-Les fonctionnalités transversales (comme l’upload de fichiers) sont séparées (FileUpload.ts) pour être réutilisables dans plusieurs resolvers.
+# Detailed Structure
+**Frontend**: React (ViteJS, TypeScript) is responsible for rendering and interacting with the user.  
+**Apollo Client (Middleware/Controller)** acts as a bridge between React and the GraphQL API. It handles queries and mutations, caches data to avoid unnecessary backend calls, and optimizes the management of global data state.
 
+**Backend**: Node.js with Apollo Server and TypeORM → Manages business logic and exposes data as a GraphQL API.
+  - **Apollo Server**: Handles GraphQL queries and sends responses to the frontend.
+  - **TypeGraphQL**: Automatically generates the GraphQL schema from TypeScript classes.
+  - **Resolvers (DogResolver.ts, UserResolvers.ts, etc.)**: Contain the logic for retrieving and modifying data.
+  - **TypeORM**: Interface between the backend and PostgreSQL.
 
-# Structure détaillée
-**Frontend** : React (ViteJS, TypeScript) est responsable de l'affichage et de l'interaction avec l'utilisateur.
-               <br>**Apollo Client (Middleware/Contrôleur)** agit comme un pont entre React et l’API GraphQL. Il gère les requêtes et les mutations, met en cache les données pour éviter des appels inutiles au backend, et optimise la gestion de l'état global des données.
+**Database**: PostgreSQL → Stores and manages persistent information.
+  - **TypeORM entities (Dog.ts, User.ts, etc.)** define the structure of data stored in the database. TypeORM bridges the TypeScript code and PostgreSQL, facilitating queries and managing relationships between entities.
 
-**Backend** : Node.js avec Apollo Server et TypeORM → Gestion de la logique métier et exposition des données sous forme d'API GraphQL.
-  - **Apollo Server** : Gère les requêtes GraphQL et envoie les réponses au frontend.
-  - **TypeGraphQL** : Génère automatiquement le schéma GraphQL à partir des classes TypeScript.
-  - **Resolvers (DogResolver.ts, UserResolvers.ts, etc.)** : Contiennent la logique de récupération et de modification des données.
-  - **TypeORM** : Interface entre le backend et PostgreSQL.
+## 🏛️ Client-Server Model
 
+The application follows a **client-server** model where the **frontend** (React) interacts with the **backend** (Node.js + Apollo Server) via **GraphQL**.
 
-**Base de données** : PostgreSQL → Stockage et gestion des informations persistantes.
-  - **Les entités TypeORM (Dog.ts, User.ts, etc.)** définissent la structure des données stockées en base. TypeORM permet de faire le lien entre le code TypeScript et PostgreSQL, facilitant les requêtes et la gestion des relations entre entités.
-
-
-## 🏛️ Modèle client-serveur
-
-L’application suit un modèle **client-serveur** où le **frontend** (React) interagit avec le **backend** (Node.js + Apollo Server) via **GraphQL**.
-
-### **Rôles des différentes couches :**
+### **Roles of Different Layers:**
 - **Client (Frontend - React, ViteJS, TypeScript)**
-  - Affiche l’interface utilisateur et gère les interactions.
-  - Utilise **Apollo Client** pour envoyer des requêtes GraphQL au serveur.
-  - Reçoit les réponses sous format JSON et met à jour l’UI en conséquence.
+  - Displays the user interface and manages interactions.
+  - Uses **Apollo Client** to send GraphQL queries to the server.
+  - Receives responses in JSON format and updates the UI accordingly.
+  
+- **Controller (Apollo Client - Middleware)**
+  - Acts as an intermediary between React and Apollo Server.
+  - Manages client-side data caching to avoid unnecessary requests.
+  - Optimizes data retrieval and updating.
+  
+- **Server (Backend - Node.js, Apollo Server, TypeGraphQL)**
+  - Receives and interprets GraphQL queries.
+  - Executes the corresponding resolvers (`DogResolver.ts`, `UserResolvers.ts`, etc.).
+  - Uses **TypeORM** to interact with the database.
 
-- **Contrôleur (Apollo Client - Middleware)**
-  - Fait l’intermédiaire entre React et Apollo Server.
-  - Gère la mise en cache des données côté client pour éviter des requêtes inutiles.
-  - Optimise la récupération et la mise à jour des données
-
-- **Serveur (Backend - Node.js, Apollo Server, TypeGraphQL)**
-  - Reçoit et interprète les requêtes GraphQL.
-  - Exécute les resolvers correspondants (`DogResolver.ts`, `UserResolvers.ts`, etc.).
-  - Utilise **TypeORM** pour interagir avec la base de données.
-
-- **Base de données (PostgreSQL)**
-  - Stocke et gère les données de l’application (chiens, utilisateurs, événements, etc.).
-  - Est interrogée par **TypeORM** depuis les resolvers.
-
----
-
-## **🔄 Déroulement d’une requête GraphQL :**
-1️⃣ **Le client (React) déclenche une action utilisateur** (ex: un clic pour voir la liste des chiens).  
-2️⃣ **Apollo Client envoie une requête GraphQL à Apollo Server**.  
-3️⃣ **Apollo Server analyse la requête et exécute le Resolver correspondant** (`DogResolver.ts`).  
-4️⃣ **TypeORM récupère les données dans PostgreSQL**.  
-5️⃣ **Apollo Server transforme la réponse et la renvoie sous format JSON**.  
-6️⃣ **Apollo Client met à jour l’UI dans React** avec les nouvelles données.
+- **Database (PostgreSQL)**
+  - Stores and manages application data (dogs, users, events, etc.).
+  - Is queried by **TypeORM** from the resolvers.
 
 ---
 
+## **🔄 Flow of a GraphQL Query:**
+1️⃣ **The client (React) triggers a user action** (e.g., a click to view the list of dogs).  
+2️⃣ **Apollo Client sends a GraphQL query to Apollo Server**.  
+3️⃣ **Apollo Server analyzes the query and executes the corresponding Resolver** (`DogResolver.ts`).  
+4️⃣ **TypeORM retrieves the data from PostgreSQL**.  
+5️⃣ **Apollo Server transforms the response and returns it in JSON format**.  
+6️⃣ **Apollo Client updates the UI in React** with the new data.
 
-### 🏗️ **Structure du Frontend avec Atomic Design**  
+---
 
-Pour assurer une **meilleure réutilisabilité et maintenabilité** des composants React, le projet **PawPlanner** suit la méthodologie **Atomic Design** en version simplifiée
-Cette approche permet de structurer les composants en **différents niveaux hiérarchiques**, allant des plus petits éléments aux plus complexes.
+### 🏗️ **Frontend Structure with Atomic Design**
 
-### **🔹 Niveaux d’Atomic Design utilisés dans PawPlanner**  
-1️⃣ **Atoms (Atomes) :**  
-   - Ce sont les éléments UI les plus basiques (ex : boutons, champs de saisie, icônes).  
-   - **Exemple dans PawPlanner :** `<Button />`, `<Input />`, `<SearchBar />`.  
+To ensure **better reusability and maintainability** of React components, the **PawPlanner** project follows a simplified version of the **Atomic Design** methodology.  
+This approach structures components into **different hierarchical levels**, from the smallest elements to the most complex ones.
 
-2️⃣ **Molecules (Molécules) :**  
-   - Ce sont des combinaisons d’atomes qui forment des composants plus complexes.  
-   - **Exemple dans PawPlanner** <IdCard /> : une carte d'identité réutilisable qui affiche les informations d'un chien ou d'un propriétaire. 
+### **🔹 Atomic Design Levels Used in PawPlanner**  
+1️⃣ **Atoms:**  
+   - These are the most basic UI elements (e.g., buttons, input fields, icons).  
+   - **Example in PawPlanner:** `<Button />`, `<Input />`, `<SearchBar />`.  
 
-3️⃣  **Layout (Templates) :**  
-   - Ils définissent la structure globale d’une page sans données réelles.  
-   - **Exemple dans PawPlanner :** DashSideBar.tsx, qui sert de navigation latérale dans toutes les pages du tableau de bord.  
+2️⃣ **Molecules:**  
+   - These are combinations of atoms that form more complex components.  
+   - **Example in PawPlanner**: `<IdCard />`: A reusable identity card that displays information about a dog or an owner.  
 
-4️⃣ **Pages :**  
-   - Ce sont les vues finales affichées à l’utilisateur, construites à partir des layout.  
-   - **Exemple dans PawPlanner :** `Registration.tsx`, qui affiche la page contenant le formulaire d'inscription.  
+3️⃣ **Layout (Templates):**  
+   - These define the overall structure of a page without real data.  
+   - **Example in PawPlanner:** `DashSideBar.tsx`, which serves as the sidebar navigation across all pages of the dashboard.  
+
+4️⃣ **Pages:**  
+   - These are the final views displayed to the user, built from the layouts.  
+   - **Example in PawPlanner:** `Registration.tsx`, which displays the page containing the registration form.  
 
 ---
